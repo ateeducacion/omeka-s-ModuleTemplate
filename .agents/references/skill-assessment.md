@@ -44,5 +44,5 @@ Not installed: `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-linked-
 `omeka-s-cli` and `omeka-s-cli-extension`, because this module ships no theme, API client,
 vocabularies or CLI commands. Install them the same way if that changes.
 
-Project rules take precedence. The module now targets Omeka S `^4.0.0` and PHP `^8.2`, matching the
+Project rules take precedence. The module now targets Omeka S `^4.0.0` and PHP `^8.3`, matching the
 upstream skills' Omeka S 4.x assumptions.

@@ -71,7 +71,7 @@ ModuleTemplate/
 ## Requirements
 
 - Omeka S 4.x or later
-- PHP 8.2 or later (8.2 is the minimum source-compatibility target; 8.4 is the recommended runtime)
+- PHP 8.3 or later (8.3 is the minimum source-compatibility target; 8.4 is the recommended runtime)
 
 > Omeka S checks `omeka_version_constraint` when it discovers a module, but it does
 > not check the module's PHP requirement when installing from a ZIP. Upgrade PHP
