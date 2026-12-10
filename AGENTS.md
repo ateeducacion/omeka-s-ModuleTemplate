@@ -1,7 +1,7 @@
 # ModuleTemplate
 
 This is an Omeka S module, extending core through native hooks and configuration.
-Supported PHP: `>=7.4` (`composer.json`); check `config/module.ini` for Omeka compatibility.
+Supported PHP: `^8.3` (`composer.json`); check `config/module.ini` for Omeka compatibility.
 Read the touched implementation and its callers before applying generic framework advice.
 
 ## Working rules

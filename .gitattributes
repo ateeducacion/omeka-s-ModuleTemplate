@@ -28,3 +28,12 @@ test.php                 export-ignore
 
 /codecov.yml export-ignore
 /coverage.xml export-ignore
+
+# Development and mutation-testing output
+/node_modules/          export-ignore
+/artifacts/             export-ignore
+/coverage/              export-ignore
+/.phpunit.cache/        export-ignore
+/test/.phpunit.cache/   export-ignore
+/.phpunit.result.cache  export-ignore
+/test/.phpunit.result.cache export-ignore
