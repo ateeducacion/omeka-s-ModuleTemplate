@@ -21,6 +21,10 @@ permissions:
 jobs:
   lint_and_test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.4']
     permissions:
       contents: read
       id-token: write
@@ -33,7 +37,7 @@ jobs:
       - name: PHP setup
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php-version }}
           coverage: pcov
           extensions: mbstring, intl, curl, dom, json, pdo, mysql, xml, zip
           tools: composer
@@ -54,9 +58,15 @@ jobs:
         run: vendor/bin/phpcs . --standard=PSR2 --ignore=vendor/,assets/,node_modules/,tests/js/,tests/ --colors --extensions=php
 
       - name: Run unit tests with coverage
+        if: matrix.php-version == '8.2'
         run: make test-coverage
 
+      - name: Run unit tests
+        if: matrix.php-version != '8.2'
+        run: vendor/bin/phpunit -c test/phpunit.xml
+
       - name: Upload coverage to Codecov
+        if: matrix.php-version == '8.2'
         uses: codecov/codecov-action@v7
         with:
           use_oidc: true

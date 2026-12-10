@@ -1,0 +1,13 @@
+{
+  "$schema": "https://omeka-s-contrib.github.io/omeka-s-blueprints/schema/v0/blueprint-schema.json",
+  "meta": { "title": "Minimal demo", "description": "A disposable demo instance." },
+  "install": {
+    "title": "Demo",
+    "locale": "en_US",
+    "timezone": "UTC",
+    "admin": { "name": "Admin", "email": "admin@example.org" }
+  },
+  "modules": [{ "name": "Common", "state": "activate" }],
+  "themes": ["default"],
+  "sites": [{ "title": "Demo site", "slug": "demo", "theme": "default", "isPublic": true, "setAsDefault": true }]
+}

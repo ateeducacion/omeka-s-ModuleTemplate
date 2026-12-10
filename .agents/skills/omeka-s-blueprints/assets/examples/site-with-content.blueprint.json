@@ -1,0 +1,60 @@
+{
+  "$schema": "https://omeka-s-contrib.github.io/omeka-s-blueprints/schema/v0/blueprint-schema.json",
+  "meta": {
+    "title": "Collections demo"
+  },
+  "install": {
+    "title": "Collections",
+    "locale": "en_US",
+    "timezone": "UTC",
+    "admin": {
+      "name": "Admin",
+      "email": "admin@example.org"
+    }
+  },
+  "modules": [
+    "Common",
+    {
+      "name": "Mapping",
+      "source": "https://github.com/omeka-s-modules/Mapping/releases/download/v2.1.0/Mapping-2.1.0.zip"
+    }
+  ],
+  "themes": ["default"],
+  "settings": {
+    "installation_title": "Collections",
+    "pagination_per_page": 50
+  },
+  "users": [
+    {
+      "email": "editor@example.org",
+      "role": "editor"
+    }
+  ],
+  "sites": [
+    {
+      "title": "Collections",
+      "slug": "collections",
+      "theme": "default",
+      "setAsDefault": true,
+      "permissions": [
+        {
+          "user": "editor@example.org",
+          "role": "editor"
+        }
+      ]
+    }
+  ],
+  "itemSets": [
+    {
+      "title": "Photographs",
+      "description": "Sample item set."
+    }
+  ],
+  "items": [
+    {
+      "title": "Harbour at dawn",
+      "itemSets": ["Photographs"],
+      "sites": ["collections"]
+    }
+  ]
+}

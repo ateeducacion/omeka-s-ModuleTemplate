@@ -1,0 +1,9 @@
+Third-party material bundled with the omeka-s-blueprints skill
+==============================================================
+
+assets/schema/blueprint-schema.json
+  Omeka S Blueprints JSON Schema v0.2.0, copied unchanged from
+  https://github.com/omeka-s-contrib/omeka-s-blueprints
+  (commit 9a49c1d08d66f613faa6d042310c3877506afbaf, file assets/schema/blueprint-schema.json).
+  Copyright (c) 2026 omeka-s-contrib contributors. Licensed under the MIT License;
+  the full license text is in assets/schema/LICENSE-omeka-s-blueprints.txt.
