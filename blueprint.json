@@ -3,7 +3,12 @@
   "install": {
     "title": "ModuleTemplate Playground",
     "locale": "es",
-    "timezone": "Atlantic/Canary"
+    "timezone": "Atlantic/Canary",
+    "admin": {
+      "name": "admin",
+      "email": "admin@example.com",
+      "password": "password"
+    }
   },
   "users": [
     {

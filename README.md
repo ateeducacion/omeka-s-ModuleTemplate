@@ -19,7 +19,9 @@ This repository provides a minimal, modern template for building custom modules 
 - Stop stack: `make down`
 
 This template uses the image `erseco/alpine-omeka-s:4.2` (the newest Omeka S 4.2 release, as the Playground), which boots Omeka S with sensible defaults and tooling.
-On every start it applies `blueprint.json`, the same file as the Omeka S Playground (users, this module, settings).
+It stores the data in a SQLite file in the `omekas_data` volume, so there is no database service. SQLite support is experimental and for development only.
+`blueprint.json` is the same file as the Omeka S Playground: on the first start it installs Omeka S from its `install` block (title, locale, timezone, administrator), and on every start it applies the rest (users, this module, the demo site).
+To start again from scratch, run `make clean`.
 
 ### Sample Data
 
@@ -27,7 +29,7 @@ On every start it applies `blueprint.json`, the same file as the Omeka S Playgro
 - On first boot, the container will automatically import it if present.
 - Import manually any time: `make import-sample`
 
-Users created automatically (from `blueprint.json`):
+Users created automatically (from `blueprint.json`; the administrator comes from `install.admin`):
 - `admin@example.com` (global_admin) password: `password`
 - `editor@example.com` (editor) password: `1234`
 
@@ -57,7 +59,7 @@ ModuleTemplate/
 ├── language/                    # Translations (.po/.mo)
 ├── test/                        # Unit tests and bootstrap
 ├── data/sample_3d_data.csv      # Optional sample dataset for CSVImport
-├── docker-compose.yml           # Dev stack using alpine-omeka-s:4.2
+├── docker-compose.yml           # Dev stack using alpine-omeka-s:4.2 on SQLite
 ├── Makefile                     # Dev helpers (docker, i18n, tests, packaging)
 └── README.md                    # This file
 ```
