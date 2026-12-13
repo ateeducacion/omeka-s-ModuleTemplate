@@ -20,14 +20,12 @@ This repository provides a minimal, modern template for building custom modules 
 
 This template uses the image `erseco/alpine-omeka-s:4.2` (the newest Omeka S 4.2 release, as the Playground), which boots Omeka S with sensible defaults and tooling.
 It stores the data in a SQLite file in the `omekas_data` volume, so there is no database service. SQLite support is experimental and for development only.
-`blueprint.json` is the same file as the Omeka S Playground: on the first start it installs Omeka S from its `install` block (title, locale, timezone, administrator), and on every start it applies the rest (users, this module, the demo site).
+`blueprint.json` is the same file as the Omeka S Playground: on the first start it installs Omeka S from its `install` block (title, locale, timezone, administrator), and on every start it applies the rest (users, this module, the demo site, sample items).
 To start again from scratch, run `make clean`.
 
 ### Sample Data
 
-- A ready-to-use CSV lives at `data/sample_data.csv`.
-- On first boot, the container will automatically import it if present.
-- Import manually any time: `make import-sample`
+`blueprint.json` creates three sample items with an image each, in Docker and in the Playground alike. Existing items (matched by title) are not created again.
 
 Users created automatically (from `blueprint.json`; the administrator comes from `install.admin`):
 - `admin@example.com` (global_admin) password: `password`
@@ -39,7 +37,6 @@ Users created automatically (from `blueprint.json`; the administrator comes from
 - `make down` / `make clean`: Stop, optionally remove volumes
 - `make logs`: Tail container logs
 - `make shell`: Shell into the `omekas` container
-- `make import-sample`: Import the CSV at `$OMEKA_CSV_IMPORT_FILE`
 - `make enable-module`: Enable this module inside Omeka S
 - `make test`: Run PHPUnit tests
 - `make package VERSION=x.y.z`: Build a distributable ZIP
@@ -58,7 +55,6 @@ ModuleTemplate/
 ├── asset/                       # Static assets (JS, CSS, images)
 ├── language/                    # Translations (.po/.mo)
 ├── test/                        # Unit tests and bootstrap
-├── data/sample_3d_data.csv      # Optional sample dataset for CSVImport
 ├── docker-compose.yml           # Dev stack using alpine-omeka-s:4.2 on SQLite
 ├── Makefile                     # Dev helpers (docker, i18n, tests, packaging)
 └── README.md                    # This file
