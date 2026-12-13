@@ -3,29 +3,16 @@ services:
   omekas:
     image: erseco/alpine-omeka-s:4.2
     restart: unless-stopped
-    depends_on:
-      - mariadb
     ports:
       - "8080:8080"
     environment:
-      # Database
-      DB_HOST: mariadb
-      DB_NAME: omeka
-      DB_USER: omeka
-      DB_PASSWORD: omeka
-      DB_PORT: 3306
+      # Database: SQLite in the volume, no database service (development only)
+      DB_DRIVER: pdo_sqlite
 
-      # Core install. The container ignores the blueprint's `install`, so keep
-      # these in line with blueprint.json (an existing admin is never changed).
-      OMEKA_ADMIN_EMAIL: admin@example.com
-      OMEKA_ADMIN_NAME: admin
-      OMEKA_ADMIN_PASSWORD: password
-      OMEKA_SITE_TITLE: "ModuleTemplate Playground"
-      OMEKA_LOCALE: es
-      OMEKA_TIMEZONE: Atlantic/Canary
-
-      # The same blueprint.json as Omeka S Playground (users, this module, the demo site, settings),
-      # re-applied on every start. Playground-only bits (x-playground) are ignored.
+      # The same blueprint.json as Omeka S Playground. On the first start it installs
+      # Omeka S from its `install` block (title, locale, timezone, administrator); on
+      # every start it applies the rest (users, this module, the demo site, settings).
+      # Playground-only bits (x-playground) are ignored.
       OMEKA_BLUEPRINT: /var/www/html/volume/modules/ModuleTemplate/blueprint.json
       # Keep the stack up if the blueprint fails (e.g. no network), instead of a restart loop
       OMEKA_BLUEPRINT_ON_ERROR: warn
@@ -36,12 +23,12 @@ services:
       APPLICATION_ENV: development
       SITE_URL: http://localhost:8080
 
-      # Dev tools only: the module itself comes from the blueprint
+      # Dev tools only: the module itself comes from the blueprint. No Adminer: it
+      # only supports MySQL (open the SQLite file in the volume with sqlite3 instead)
       OMEKA_THEMES: "default"
       OMEKA_MODULES: |
         Common
         EasyAdmin
-        Adminer
         Log
 
     volumes:
@@ -49,22 +36,5 @@ services:
       - ./:/var/www/html/volume/modules/ModuleTemplate
       - ./data:/data:ro
 
-  mariadb:
-    image: mariadb:latest
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: omeka
-      MYSQL_DATABASE: omeka
-      MYSQL_USER: omeka
-      MYSQL_PASSWORD: omeka
-    volumes:
-      - mariadb_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-homariadb", "-uomeka", "-pomeka"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-
 volumes:
-  mariadb_data:
   omekas_data:
