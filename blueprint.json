@@ -41,6 +41,41 @@
       "setAsDefault": true
     }
   ],
+  "items": [
+    {
+      "title": "Eiffel Tower",
+      "creator": "Gustave Eiffel",
+      "description": "A wrought-iron lattice tower in Paris, France.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg",
+          "title": "Eiffel Tower"
+        }
+      ]
+    },
+    {
+      "title": "Mona Lisa",
+      "creator": "Leonardo da Vinci",
+      "description": "A portrait painting by the Italian Renaissance artist.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/960px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+          "title": "Mona Lisa"
+        }
+      ]
+    },
+    {
+      "title": "Statue of Liberty",
+      "creator": "Frédéric Auguste Bartholdi",
+      "description": "A neoclassical sculpture on Liberty Island, New York Harbor.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Statue_of_Liberty_7.jpg",
+          "title": "Statue of Liberty"
+        }
+      ]
+    }
+  ],
   "x-playground": {
     "debug": {
       "enabled": true

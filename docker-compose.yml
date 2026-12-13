@@ -11,14 +11,11 @@ services:
 
       # The same blueprint.json as Omeka S Playground. On the first start it installs
       # Omeka S from its `install` block (title, locale, timezone, administrator); on
-      # every start it applies the rest (users, this module, the demo site, settings).
+      # every start it applies the rest (users, this module, the demo site, sample items).
       # Playground-only bits (x-playground) are ignored.
       OMEKA_BLUEPRINT: /var/www/html/volume/modules/ModuleTemplate/blueprint.json
       # Keep the stack up if the blueprint fails (e.g. no network), instead of a restart loop
       OMEKA_BLUEPRINT_ON_ERROR: warn
-      # Auto-import sample data CSV on first boot (requires CSVImport module); the items
-      # join the demo site, which takes new items as in the admin form
-      OMEKA_CSV_IMPORT_FILE: /data/sample_data.csv
       # App environment and base URL
       APPLICATION_ENV: development
       SITE_URL: http://localhost:8080
@@ -34,7 +31,6 @@ services:
     volumes:
       - omekas_data:/var/www/html/volume:Z
       - ./:/var/www/html/volume/modules/ModuleTemplate
-      - ./data:/data:ro
 
 volumes:
   omekas_data:
