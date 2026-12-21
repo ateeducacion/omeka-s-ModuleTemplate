@@ -9,13 +9,13 @@ Rules:
 - Keep any mutation configuration already present.
 - No Pest report is parsed by this skill's summary script: no machine-readable Pest mutation report was verified, and parsing one from memory would be speculation. Read Pest's console output and report it in the same terms (engine, version, scope, counts, denominators), labelled as Pest's own score.
 
-Labels below: **reproduced** (executed for this skill), **documented** (upstream docs or the wp-mutate skill's notes, not reproduced).
+Labels below: **reproduced** (executed for this skill), **documented** (upstream Pest docs, not reproduced), **reported** (a third-party report, unverified).
 
 Reproduced with Pest 3.8.7 (PHPUnit 11.5.56, PHP 8.3.37 with PCOV, in Docker) against the same small module fixture used for Infection: 7 PHPUnit-class tests.
 
 ## Compatibility and coverage
 
-- Mutation testing needs line coverage (PCOV or Xdebug in coverage mode). Without a driver Pest aborts (documented; wp-mutate reports `InvalidOption: Mutation testing requires code coverage to be enabled`). Not reproduced: the image used here has PCOV.
+- Mutation testing needs line coverage (PCOV or Xdebug in coverage mode). Without a driver Pest aborts (documented: Pest's mutation-testing page requires Xdebug 3.0+ or PCOV). Not reproduced: the image used here has PCOV.
 - Pest 1 and 2 have no `--mutate`. Do not upgrade them for this.
 - **Only Pest 3.8.7 was run.** Composer's resolver, asked for newer lines on PHP 8.3 with the fixture's PHPUnit constraint, said (reproduced): Pest 4 requires `phpunit/phpunit ^12.3.5`, and Pest 5 requires PHP `^8.4`. The upstream docs (branch 5.x) list the same options as the 3.8.7 help, but Pest 4 and 5 were not executed here. Use the project's installed Pest and confirm each command with `vendor/bin/pest --help` first; do not change the PHPUnit or PHP version to reach a Pest line.
 - Pest looks for a `tests/` directory in the working directory. A module that keeps its tests in `test/` (common in community modules) printed `Test directory "/app/tests/" not found` and ran nothing until `--configuration=test/phpunit.xml` was given together with an existing `tests/` directory or an explicit test path (reproduced). Do not create files in the project for this without asking; run in a scratch copy if needed.
@@ -53,13 +53,13 @@ Pest's score is its own: tested / (tested + untested + uncovered), and with `--c
 ## Scoping pitfalls
 
 - **No scope, no mutants (reproduced).** `pest --mutate` with no `covers()`, `mutates()`, `--path`, `--class` or `--everything` printed the hint about filters, created nothing and exited 1. Treat "nothing created" as a setup failure, not a pass. The same holds for `No mutations created`.
-- **Classes only.** Pest scopes by class (`covers(Foo::class)`, `mutates(Foo::class)`, `--class`). Procedural code with no class cannot be mutated by Pest (documented by wp-mutate; Infection scopes by directory and does reach it). Report how much of the scope that is.
-- **`--everything` follows Composer's PSR-4 autoload** (documented by wp-mutate: with non-PSR-4 file names it created 0 mutants where `--path=` created 1203). Omeka S module code is usually PSR-4 under `src/`, but a root `Module.php` in the global namespace produced **no mutants** with `--path=Module.php --covered-only` (reproduced: `No mutations created`), so event wiring in `Module.php` is not measured by Pest here. Say so. Infection measures it.
+- **Classes only.** Pest scopes by class (`covers(Foo::class)`, `mutates(Foo::class)`, `--class`). Procedural code with no class cannot be mutated by Pest (reported, unverified; Infection scopes by directory and does reach it). Report how much of the scope that is.
+- **`--everything` follows Composer's PSR-4 autoload** (reported, unverified: with non-PSR-4 file names it created 0 mutants where `--path=` created 1203). Omeka S module code is usually PSR-4 under `src/`, but a root `Module.php` in the global namespace produced **no mutants** with `--path=Module.php --covered-only` (reproduced: `No mutations created`), so event wiring in `Module.php` is not measured by Pest here. Say so. Infection measures it.
 - **`covers()` and `mutates()`** exist for Pest-style tests (documented). The PHPUnit-class suite in the fixture was mutated through `--path` without them.
 
 ## Parallel runs
 
-wp-mutate reports two traps with `--parallel` (documented, from a WordPress plugin): `-d` ini flags such as `pcov.directory` do not reach the worker processes, so coverage is empty and the run reports 0 mutations; and mutants that time out are scored as killed, which can turn a real 60% into a reported 100%.
+A third-party report (unverified) describes two traps with `--parallel`: `-d` ini flags such as `pcov.directory` do not reach the worker processes, so coverage is empty and the run reports 0 mutations; and mutants that time out are scored as killed, which can turn a real 60% into a reported 100%.
 
 I could **not reproduce** either on this fixture: `php -d pcov.directory=. vendor/bin/pest ... --parallel` gave the same 7 untested and 15 tested as the serial run (68.18%) in 5.8 s against 23 s serial. That does not disprove it for other setups. Rule: establish the baseline serially, run `--parallel` once on the same scope, and adopt it only when the counts match exactly. Compare timeouts too.
 

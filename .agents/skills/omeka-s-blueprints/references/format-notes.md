@@ -1,6 +1,6 @@
 # Blueprint format notes
 
-Source: omeka-s-contrib/omeka-s-blueprints at commit 9a49c1d (schema v0.2.0), `docs/reference.md`, plus the Omeka-S-Cli v0.22.0 and Omeka S Playground docs for consumer behaviour. These are community specifications.
+Source: omeka-s-contrib/omeka-s-blueprints at commit 9a49c1d (schema v0.2.0), `docs/reference.md`, plus the Omeka-S-Cli v1.0.1 and Omeka S Playground docs for consumer behaviour. These are community specifications.
 
 ## Identity and merging
 
@@ -22,6 +22,7 @@ A `source`, `$import` or media `url` is a relative path, an `http(s)://` URL, or
 
 ## Consumer differences worth remembering
 
+- Omeka-S-Cli validates against schema v0.2.0 (`BlueprintValidator::SCHEMA_SOURCE`). It installs the core from `install.source` when given, else `preferredVersions.omeka`, else the latest release; with `onError: skip` a failing item or item set is left out with a warning and listed at the end (exit 0). For media other than a `url` it has its own entries under `x-omeka-s-cli.itemSets` / `x-omeka-s-cli.items`.
 - Omeka-S-Cli applies a module given only by name with state `activate`; `install` installs without enabling; `download` only places files. It needs the Common module for resource templates. It changes existing records only with `--update`.
 - Playground ignores `install.source`, runs in a browser (WebAssembly PHP), provisions content once per scope, and reads `x-playground` (`landingPage`, `login`, `debug`, `phpConstants`).
 - `alpine-omeka-s` runs `blueprint:deploy` from `OMEKA_BLUEPRINT`; `OMEKA_BLUEPRINT_ON_ERROR` (`abort`|`warn`) and `OMEKA_BLUEPRINT_SKIP` tune it (project-specific, not part of the format).

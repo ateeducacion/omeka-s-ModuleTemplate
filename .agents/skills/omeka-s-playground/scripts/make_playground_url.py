@@ -3,7 +3,7 @@
 
 Usage: make_playground_url.py BLUEPRINT.json[c] [--base URL]
 
-The blueprint is embedded in the URL as plain base64url JSON (`?blueprint-data=`), which
+The blueprint is embedded in the URL as plain base64url JSON (`?blueprint=`), which
 the Playground accepts. Limits: URLs have length limits, and an embedded blueprint has no
 root, so relative `source`/`$import` paths cannot be resolved; use absolute https URLs
 (or host the blueprint and use `?blueprint-url=`) when the blueprint refers to other files.
@@ -27,8 +27,11 @@ def strip_jsonc(text):
         ch = text[i]
         if in_str:
             out.append(ch)
-            esc = (not esc) and ch == "\\"
-            if ch == '"' and not esc:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
                 in_str = False
             i += 1
             continue
@@ -80,7 +83,7 @@ def main():
         )
     compact = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     payload = base64.urlsafe_b64encode(compact).decode("ascii").rstrip("=")
-    url = "%s?blueprint-data=%s" % (args.base.rstrip("/") + "/", payload)
+    url = "%s?blueprint=%s" % (args.base.rstrip("/") + "/", payload)
     if len(url) > MAX_URL:
         print(
             "warning: URL is %d characters; some browsers/services truncate long links. "

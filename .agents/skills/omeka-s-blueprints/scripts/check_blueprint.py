@@ -135,8 +135,6 @@ def check(doc):
                 problems.append("users[%d] needs 'email'" % index)
             if user.get("role") == "":
                 problems.append("users[%d].role must not be empty" % index)
-            if "password" in user:
-                problems.append("users[%d] sets a password: avoid passwords in blueprints used in production" % index)
     for index, site in enumerate(doc.get("sites", [])):
         if not isinstance(site, dict) or "$import" in site:
             continue
@@ -156,10 +154,20 @@ def check(doc):
     return problems
 
 
+def advisories(doc):
+    """Advice that does not make a Blueprint invalid (Playground demos need passwords)."""
+    users = doc.get("users") if isinstance(doc.get("users"), list) else []
+    return [
+        "users[%d] sets a password: avoid passwords in blueprints used in production" % index
+        for index, user in enumerate(users)
+        if isinstance(user, dict) and "password" in user
+    ]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__.strip().splitlines()[0],
-        epilog="Exit codes: 0 no problems found, 1 problems found, 2 unreadable input.",
+        epilog="Exit codes: 0 no problems found (warnings do not count), 1 problems found, 2 unreadable input.",
     )
     parser.add_argument("file", help="Blueprint file (.json or .jsonc)")
     args = parser.parse_args(argv)
@@ -178,6 +186,8 @@ def main(argv=None):
         problems = [
             "structure is malformed (a list, object or string is where another type is required); fix the types first"
         ]
+    for warning in advisories(doc):
+        print("WARNING: " + warning)
     for problem in problems:
         print("PROBLEM: " + problem)
     if problems:

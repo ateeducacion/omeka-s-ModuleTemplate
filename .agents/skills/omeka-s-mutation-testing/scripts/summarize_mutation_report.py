@@ -507,7 +507,7 @@ def warnings_for(result):
     if result["engine"] == "infection":
         if counts["total"] and counts["not_covered"] == 0:
             found.append(
-                "No not-covered mutants are listed. Infection omits mutants on lines no test executes unless it was run with --with-uncovered, so the MSI can be optimistic. Compare runs only when both used --with-uncovered."
+                "No not-covered mutants are listed. Either every mutant is covered, or Infection ran without --with-uncovered and omitted mutants on lines no test executes (the report cannot tell which), so the MSI can be optimistic. Compare runs only when both used --with-uncovered."
             )
         native, recomputed = scores["native_msi"], scores["recomputed_msi"]
         if native is not None and recomputed is not None and abs(native - recomputed) > 0.05:

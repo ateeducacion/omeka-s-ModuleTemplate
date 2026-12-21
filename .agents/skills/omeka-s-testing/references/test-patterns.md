@@ -24,9 +24,20 @@ class ItemSearchTest extends DbTestCase
 
 `DbTestCase` rolls the transaction back after each test. Adapt namespace/autoloading to the module.
 
+Permission tests: the shared test application made its ACL during installation, when every privilege is allowed. Core's own `TermOwnershipTest` (4.3.0) rebuilds it and signs in before asserting:
+
+```php
+$services = self::getApplication()->getServiceManager();
+$services->get('Omeka\ModuleManager');            // marks Omeka as installed, so the new ACL gets the rules
+$services->setAllowOverride(true);
+$services->setService('Omeka\Acl', (new \Omeka\Service\AclFactory)($services, 'Omeka\Acl'));
+$services->setAllowOverride(false);
+// sign in as the user under test, e.g. through Omeka\AuthenticationService; restore the original ACL in tearDown()
+```
+
 ## Controller test (level B)
 
-Extend `Omeka\Test\AbstractHttpControllerTestCase`; dispatch with `$this->dispatch('/admin/...')` and assert on `assertResponseStatusCode()`. Authentication must be set up explicitly (log in a seeded user or set the identity on `Omeka\AuthenticationService`); verify ACL by repeating as a lower role and expecting denial.
+Extend `Omeka\Test\AbstractHttpControllerTestCase`; dispatch with `$this->dispatch('/admin/...')` and assert on `assertResponseStatusCode()`. Authentication must be set up explicitly (log in a seeded user or set the identity on `Omeka\AuthenticationService`); verify ACL by repeating as a lower role and expecting denial. There is no rollback here: what a request writes is committed, so delete the records a test creates in `tearDown()` (core `VocabularyControllerTest`).
 
 ## Level A bootstrap
 

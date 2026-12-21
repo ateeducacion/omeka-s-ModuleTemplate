@@ -1,15 +1,15 @@
 ---
 compatibility: Optional link-builder script needs Python 3.8+; the Playground itself needs a modern browser and network access.
-description: Run Omeka S in the browser with the third-party Omeka S Playground (WebAssembly PHP) for demos, bug reproduction, and module, theme or pull request previews. Use when a no-install Omeka S, a shareable demo link, a Playground blueprint-url or blueprint-data link, x-playground settings, or a disposable environment to try a module, theme or Blueprint.
+description: Run Omeka S in the browser with the third-party Omeka S Playground (WebAssembly PHP) for demos, bug reproduction, and module, theme or pull request previews. Use when a no-install Omeka S, a shareable demo link, a Playground blueprint-url or blueprint link, x-playground settings, or a disposable environment to try a module, theme or Blueprint is needed.
 license: MIT (complete terms in LICENSE.txt)
 metadata:
     author: omeka-s-contrib
     github-path: skills/omeka-s-playground
-    github-ref: refs/tags/v0.2.1
+    github-ref: refs/tags/v1.0.1
     github-repo: https://github.com/omeka-s-contrib/omeka-s-skills
     github-repo-id: "1491147774"
-    github-tree-sha: c2c3029393f7c2519c90cf3a1f5f9e084103dc16
-    version: 0.2.1
+    github-tree-sha: a9b6958946378f385bacd351af91b9bccb55e063
+    version: 1.0.1
 name: omeka-s-playground
 ---
 # Omeka S Playground
@@ -36,7 +36,7 @@ Not for: production data, long-running work, performance or load testing, or any
 |---|---|
 | Default instance | Open the live URL. Default login `admin@example.com` / `password` (configurable) |
 | Blueprint by URL | `?blueprint-url=<https URL>`; the host must allow CORS (GitHub raw URLs do); relative paths resolve against that URL |
-| Inline Blueprint | `?blueprint-data=<base64url JSON>` (also `?blueprint=`); no root, so use absolute URLs for sources |
+| Inline Blueprint | `?blueprint=<base64url JSON>` (gzip-compressed base64url is accepted too; the older `?blueprint-data=` still works but is deprecated); no root, so use absolute URLs for sources |
 | Import a file | The **Import** button in the side panel |
 
 Generate an inline link from a Blueprint file:
@@ -52,21 +52,22 @@ The script embeds the JSON in the link (nothing is uploaded) and warns when the 
 Start from the shared format (see `omeka-s-blueprints`), then add:
 
 ```json
-"x-playground": { "landingPage": "/admin", "login": { "email": "editor@example.org" } }
+"x-playground": { "landingPage": "/admin", "login": { "email": "editor@example.org", "password": "demo-only" } }
 ```
 
 - `landingPage` should start with `/` (it is normalised); `/admin` is the safest default.
-- `login` must name a user the Blueprint creates, or autologin fails. Defaults to `install.admin`, then the first user.
+- `login` must name a user the Blueprint creates, or autologin fails. Defaults to `install.admin`, then the first user. Give `password` too: without it the Playground uses the first user's password, not the named user's.
 - `debug.enabled` turns on diagnostics while troubleshooting; `phpConstants` defines PHP constants before boot.
 - Modules and themes: ZIP URLs, GitHub repositories, or the omeka.org catalogue; other git hosts are rejected. Remote GitHub archive ZIPs need an explicit `name`.
 - Content (`itemSets`, `items`) is seeded once per scope, so reloads do not duplicate it.
-- Key differences from Omeka-S-Cli (for example `assignNewItems` ignored; existing users updated on every boot) are listed in the Playground's support matrix: read it before assuming parity.
+- Key differences from Omeka-S-Cli (for example existing users updated on every boot; `assignNewItems` was ignored until the Playground's `main` of December 2026 and now applies when a site is created) are listed in the Playground's support matrix: read it before assuming parity.
 
 ## 4. Pull request previews
 
 The community action `ateeducacion/action-omeka-s-playground-pr-preview` posts a sticky PR comment with a Playground link built from a ZIP URL:
 
 ```yaml
+# the job needs: permissions: { contents: read, pull-requests: write }
 - uses: ateeducacion/action-omeka-s-playground-pr-preview@v1
   with:
     github-token: ${{ secrets.GITHUB_TOKEN }}
