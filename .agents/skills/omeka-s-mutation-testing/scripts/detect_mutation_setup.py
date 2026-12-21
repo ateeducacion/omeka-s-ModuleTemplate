@@ -323,7 +323,7 @@ def detect_js(root):
         found.append("jest")
     if found:
         js["test_runner"] = found[0] if len(found) == 1 else "multiple: " + ", ".join(found)
-    for package_name in ("vitest", "jest", "mocha", "@stryker-mutator/core"):
+    for package_name in ("vitest", "jest", "mocha", "@stryker-mutator/core", "@stryker-mutator/mocha-runner"):
         installed = read_json(root / "node_modules" / package_name / "package.json")
         if isinstance(installed, dict) and installed.get("version"):
             js["installed_versions"][package_name] = installed["version"]
@@ -515,10 +515,11 @@ def judge(report):
         if not js["package_manager"]:
             notes.append("No lockfile found: do not guess the package manager; ask.")
         mocha = js["installed_versions"].get("mocha")
-        if mocha and mocha.split(".")[0] == "12":
+        mocha_runner = js["installed_versions"].get("@stryker-mutator/mocha-runner")
+        if mocha and mocha.split(".")[0] == "12" and not php_ge(mocha_runner, "10.2.0"):
             notes.append(
-                "Mocha %s is installed: @stryker-mutator/mocha-runner 10.1.1 failed to load with Mocha 12.0.3 when this skill was verified (it worked with Mocha 11.8.0). Run a dry run first."
-                % mocha
+                "Mocha %s is installed with @stryker-mutator/mocha-runner %s: runner 10.1.1 failed to load with Mocha 12.0.3 and 10.2.0 works with it (both verified). Use runner 10.2.0 or newer, with the same @stryker-mutator/core version, and run a dry run first."
+                % (mocha, mocha_runner or "not installed")
             )
         if js["stryker_installed"] and not js["stryker_config"]:
             notes.append(
@@ -566,13 +567,17 @@ def summary(report):
             php["phpunit_config"] or "none",
             ",".join(php["test_directories"]) or "none",
             php["test_level"],
-            (php["infection_version"] or "installed") if php["infection_installed"] else "not installed",
+            (php["infection_version"] or "installed")
+            if php["vendor_bin_infection"]
+            else ("declared, not installed" if php["infection_installed"] else "not installed"),
         ),
         "JS:   runner=%s, package manager=%s, stryker=%s, run with: %s"
         % (
             js["test_runner"],
             js["package_manager"] or "unknown",
-            "installed" if js["stryker_installed"] else "not installed",
+            ("installed" if js["stryker_command"] else "declared, not installed")
+            if js["stryker_installed"]
+            else "not installed",
             js["stryker_command"] or "(not installed locally)",
         ),
         "PHP engine: %s (%s)" % (php["engine"]["recommended"], php["engine"]["reason"])

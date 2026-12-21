@@ -1,15 +1,15 @@
 ---
-compatibility: Needs PHP 8.1+ and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
+compatibility: Needs PHP 8.1+ (8.2+ for Omeka S 4.3) and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
 description: Plan, write, and run tests for Omeka S modules and themes, including PHPUnit with Omeka\Test\DbTestCase or AbstractHttpControllerTestCase, stubbing Omeka and Laminas classes, the application/test database.ini, fixtures, PHP lint and coding standards, GitHub Actions for PHP, and Playwright browser checks. Use when adding, fixing or running tests for Omeka S code. Not for load testing or for testing non-Omeka PHP projects.
 license: MIT (complete terms in LICENSE.txt)
 metadata:
     author: omeka-s-contrib
     github-path: skills/omeka-s-testing
-    github-ref: refs/tags/v0.2.1
+    github-ref: refs/tags/v1.0.1
     github-repo: https://github.com/omeka-s-contrib/omeka-s-skills
     github-repo-id: "1491147774"
-    github-tree-sha: 8ae35d6f924a25e2895b9be4eab1507014e6e036
-    version: 0.2.1
+    github-tree-sha: 708a1b726ad87d16507af4ff4ff9cad31edde185
+    version: 1.0.1
 name: omeka-s-testing
 ---
 # Omeka S testing
@@ -23,7 +23,7 @@ Adding or fixing behaviour in a module or theme, setting up CI, reproducing a bu
 ## 1. Inspect first
 
 - Existing setup: `test/phpunit.xml`, `phpunit.xml(.dist)`, `composer.json` (`require-dev`, `autoload-dev`), `Makefile` targets, `.github/workflows/*`.
-- PHP version: PHPUnit and PHP versions must match what the module supports (core 4.2 CI matrix: PHP 8.1 to 8.5). Do not upgrade PHPUnit major versions just to run tests; use the version the project locks.
+- PHP version: PHPUnit and PHP versions must match what the module supports (core CI matrix: PHP 8.1 to 8.5 for 4.2, 8.2 to 8.6 for 4.3). Do not upgrade PHPUnit major versions just to run tests; use the version the project locks.
 - Is a real Omeka S tree available (a checkout with `application/`, `vendor/`, a **dedicated** test database)? That decides the level below.
 
 ## 2. Pick the level
@@ -51,7 +51,7 @@ Facts from core source (`application/src/Test/*`, `application/test/bootstrap.ph
 - **The test bootstrap drops every table in that database and reinstalls the schema.** Use a dedicated empty database such as `omeka_test`, never a real instance's database. Confirm the `dbname` before running anything.
 - Core CI creates the database, rewrites `database.ini` with `sed`, then runs PHPUnit from `application/test` with the project's PHPUnit config. Mirror that in CI for modules: install Omeka S, place the module in `modules/`, point tests at it.
 
-Write tests that use the real API (`$services->get('Omeka\ApiManager')`) to create fixtures, and assert permissions by authenticating as different roles.
+Write tests that use the real API (`$services->get('Omeka\ApiManager')`) to create fixtures. To assert permissions, sign in as different roles **and** rebuild `Omeka\Acl` first: the test application built its ACL while installing, when every privilege is allowed, so without the rebuild an ACL assertion proves nothing (see `references/test-patterns.md`).
 
 ## 5. Level C: browser checks
 

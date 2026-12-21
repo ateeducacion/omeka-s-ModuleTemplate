@@ -4,11 +4,11 @@ license: MIT (complete terms in LICENSE.txt)
 metadata:
     author: omeka-s-contrib
     github-path: skills/omeka-s-router
-    github-ref: refs/tags/v0.2.1
+    github-ref: refs/tags/v1.0.1
     github-repo: https://github.com/omeka-s-contrib/omeka-s-skills
     github-repo-id: "1491147774"
-    github-tree-sha: fdcb101c3318c834a36e57a7ab0dad0a6698f2b2
-    version: 0.2.1
+    github-tree-sha: 71588c2bf166c266adef31d21d55a7fb37623e02
+    version: 1.0.1
 name: omeka-s-router
 ---
 # Omeka S router
@@ -43,18 +43,18 @@ If the script is unavailable, look for these markers yourself:
 |---|---|
 | Core installation | `bootstrap.php`, `application/config/application.config.php`, `modules/`, `themes/`, `files/`; version in `application/Module.php` (`const VERSION`) |
 | Module | `config/module.ini` (`[info]` with `name`, `version`) and `Module.php` |
-| Theme | `config/theme.ini` (`[info]` with `name`) and `view/layout/layout.phtml` |
+| Theme | `config/theme.ini` (`[info]` with `name`); usually `view/layout/layout.phtml` |
 | Blueprint | `*.blueprint.json[c]`, `blueprint.json`, or a `$schema` pointing at `omeka-s-blueprints` |
-| CLI extension | `omeka_s_cli` key in `config/module.config.php`, or `omeka-s-contrib/omeka-s-cli-extension` in `composer.json` |
+| CLI extension | `omeka_s_cli` key in `config/module.config.php`, or `omeka-s-contrib/omeka-s-cli-extension` in `composer.json` (Omeka-S-Cli itself requires that package, so the detector also flags the CLI's own repository) |
 | Docker | `Dockerfile` / `compose.yaml` that mention Omeka |
-| Omeka Classic (not covered) | `plugin.ini` with a `*Plugin.php` class, `application/models/Item.php` |
+| Omeka Classic (not covered) | `plugin.ini` with a `*Plugin.php` class, or `application/models/Item.php` with `application/libraries/Omeka` |
 
 ## 2. Determine versions
 
 Never assume a version. Establish, in order:
 
 1. Target Omeka S version: `application/Module.php`, `omeka-s-cli core:version`, or the module's `omeka_version_constraint` in `config/module.ini` / `config/theme.ini`.
-2. PHP version: `php -v`, `composer.json` `require.php`, `config.platform.php`. Omeka S 4.x requires PHP 8.1 or newer (core `composer.json`).
+2. PHP version: `php -v`, `composer.json` `require.php`, `config.platform.php`. Omeka S 4.0 and 4.1 require PHP 7.4 or newer, 4.2 requires 8.1, 4.3 requires 8.2 (core `composer.json`).
 3. Tooling present: Composer, npm, Make, PHPUnit config, GitHub Actions.
 
 If the target version cannot be found, say so and state the version you are assuming. Do not apply 4.x-only features to a 3.x project (or the reverse) without checking.
@@ -83,7 +83,7 @@ These are separate skills. If one is not installed, continue with the general gu
 - Extend Omeka S through modules, themes and configuration; do not patch `application/` core.
 - Distinguish official Omeka S behaviour (core source and omeka.org docs) from community conventions (Blueprints, `o-ref`, Omeka-S-Cli) and from project-specific conventions (a particular Docker image or module template). Say which one you are relying on.
 - Verify claims against the target version's source (`application/src/...`) when documentation is ambiguous.
-- Do not run destructive commands (`core:update`, `module:delete --force`, `blueprint:deploy --force`, database drops) on an instance you have not been told is disposable. Prefer `--dry-run` first.
+- Do not run destructive commands (`core:update`, `db:import`, `db:clear`, `module:delete --force`, `blueprint:deploy --force`, database drops) on an instance you have not been told is disposable. Prefer `--dry-run` first.
 - Never print or commit credentials, API keys (`key_identity` / `key_credential`) or `config/database.ini`.
 
 ## Verification

@@ -40,7 +40,7 @@ How each row was established: **reproduced** means it happened while this skill 
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `Cannot find TestRunner plugin "mocha". In fact, no TestRunner plugins were loaded` | The runner plugin failed to load (reproduced with Mocha 12.0.3 and `@stryker-mutator/mocha-runner` 10.1.1: missing `mocha/lib/cli/run-helpers`) | `npx --no-install stryker run --logLevel debug` shows the real error; Mocha 11.8.0 worked. |
+| `Cannot find TestRunner plugin "mocha". In fact, no TestRunner plugins were loaded` | The runner plugin failed to load (reproduced with Mocha 12.0.3 and `@stryker-mutator/mocha-runner` 10.1.1: missing `mocha/lib/cli/run-helpers`) | `npx --no-install stryker run --logLevel debug` shows the real error. Fixed in StrykerJS 10.2.0 (reproduced: runner 10.2.0 works with Mocha 12.0.3); Mocha 11.8.0 also worked. Updating either needs approval. |
 | `No tests found` / dry run fails | `mutate` globs or test locations disagree; runner config not found in the sandbox | `npx --no-install stryker run --dryRunOnly`; check that config files your runner needs are not in `ignorePatterns`. |
 | Thousands of files copied, slow start | Large directories reach the sandbox | Add them to `ignorePatterns` (not your sources or test config). |
 | All mutants `NoCoverage` | `coverageAnalysis` is `perTest` or `all` but the runner reports no coverage, or tests import another copy of the code | Check the runner plugin supports coverage analysis; `--coverageAnalysis off` as a diagnostic only. |

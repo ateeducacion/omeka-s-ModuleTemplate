@@ -4,11 +4,11 @@ license: MIT (complete terms in LICENSE.txt)
 metadata:
     author: omeka-s-contrib
     github-path: skills/omeka-s-security
-    github-ref: refs/tags/v0.2.1
+    github-ref: refs/tags/v1.0.1
     github-repo: https://github.com/omeka-s-contrib/omeka-s-skills
     github-repo-id: "1491147774"
-    github-tree-sha: 5018ecc0995e054daa8c0ab5e4f53dc2b6131620
-    version: 0.2.1
+    github-tree-sha: a3767a5e88df651f9fb8b053856ce3bb6f0b66a7
+    version: 1.0.1
 name: omeka-s-security
 ---
 # Omeka S security
@@ -57,14 +57,14 @@ Facts from core (`Omeka\Permissions\Acl`, `Omeka\Service\AclFactory`, `Omeka\Mvc
 
 ## 6. Uploads and files
 
-- Use core's upload pipeline (`Omeka\File\Uploader`, media ingesters) rather than moving files yourself; it applies the file validators and the allowed extension/media-type lists in settings.
+- Use core's upload pipeline (`Omeka\File\Uploader`, media ingesters) rather than moving files yourself. The allowed extension/media-type checks (`Omeka\File\Validator`) run when the `TempFile` goes through `mediaIngestFile()` (media ingesters) or the asset adapter; `Uploader` itself only moves the upload to a temp file, so a module that stores an uploaded file itself must call `Omeka\File\Validator::validate()`.
 - Never trust client-provided file names or MIME types; do not write uploads into web-served paths with executable extensions.
-- Fetching remote URLs (ingesters, importers): validate scheme and host; avoid following redirects to internal addresses (SSRF).
+- Fetching remote URLs (ingesters, importers): validate scheme and host; avoid following redirects to internal addresses (SSRF). From Omeka S 4.3.0, get the non-shared `Omeka\HttpClientNoPrivate` service instead of `Omeka\HttpClient` for URLs from users or remote data: it refuses requests to private and reserved IP ranges (core uses it for the URL downloader, IIIF and oEmbed ingesters, and the RDF vocabulary importer). On 4.2.x it does not exist; check the version before relying on it.
 
 ## 7. Secrets and configuration
 
 - `config/database.ini` and `config/local.config.php` hold credentials: not in version control, not world-readable, not served by the web server.
-- API keys (`key_identity`/`key_credential`) are passwords: keep them out of repositories, logs and URLs shared with others; revoke when done.
+- API keys (`key_identity`/`key_credential`) are passwords: keep them out of repositories, logs and URLs shared with others; revoke when done. On 4.3.0+ send them in an `Authorization: Basic` header rather than the query string, so they stay out of access logs.
 - Production: HTTPS, strong admin passwords, no default `admin@example.com`/`admin` account (set credentials at install), `files/` writable only as needed, PHP `display_errors` off, regular core and module updates, backups, non-privileged service user.
 - Do not store secrets in Blueprints used outside demos.
 
@@ -79,11 +79,13 @@ Facts from core (`Omeka\Permissions\Acl`, `Omeka\Service\AclFactory`, `Omeka\Mvc
 
 List findings as: severity (high/medium/low), location (`file:line`), what an attacker can do, minimal fix. Distinguish verified issues from suspicions. Do not run exploit code against instances you do not own or have not been authorised to test. Report vulnerabilities in Omeka S core privately (see the Omeka S security policy) instead of in public issues.
 
+When you fix a finding, leave a check that fails if it comes back: a test that renders the view or calls the controller with hostile input, or, where no test harness exists, a CI step that greps for the unsafe pattern.
+
 ## 10. Verify
 
 ```bash
-grep -rnE "echo \$_(GET|POST|REQUEST)|eval\(|unserialize\(|shell_exec|passthru|system\(|exec\(" --include=*.php --include=*.phtml .
-grep -rnE "<\?php echo \$[a-z]+;|<\?= \$[a-z]+ ?\?>" --include=*.phtml .   # unescaped output candidates
+grep -rnE 'echo \$_(GET|POST|REQUEST)|eval\(|unserialize\(|shell_exec|passthru|system\(|exec\(' --include='*.php' --include='*.phtml' .
+grep -rnE '<\?php echo \$[a-zA-Z_]+;|<\?= *\$[a-zA-Z_]+ *\?>' --include='*.phtml' .   # unescaped output candidates
 ```
 
 These are starting points for manual review, not proof of a flaw or its absence.

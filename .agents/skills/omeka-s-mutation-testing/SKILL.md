@@ -5,11 +5,11 @@ license: MIT (complete terms in LICENSE.txt)
 metadata:
     author: omeka-s-contrib
     github-path: skills/omeka-s-mutation-testing
-    github-ref: refs/tags/v0.2.1
+    github-ref: refs/tags/v1.0.1
     github-repo: https://github.com/omeka-s-contrib/omeka-s-skills
     github-repo-id: "1491147774"
-    github-tree-sha: 6c542d753c30ecba7a73348d73f339e40164e6b8
-    version: 0.2.1
+    github-tree-sha: 815910f4e235a6e3ef17384935d572c9176ca84f
+    version: 1.0.1
 name: omeka-s-mutation-testing
 ---
 # Omeka S mutation testing
@@ -62,7 +62,7 @@ The engines treat errors differently. Infection counts errors, static-analysis k
 ### 1. Detect the project
 
 ```bash
-python3 skills/omeka-s-mutation-testing/scripts/detect_mutation_setup.py /path/to/project
+python3 scripts/detect_mutation_setup.py /path/to/project   # from this skill's directory
 ```
 
 (Use wherever this skill is installed.) The script is read-only and prints facts plus `blockers` and `notes`: Omeka S module or theme, PHP and JS test setups, installed Infection or Stryker, package manager, Docker services, local coverage drivers, git state. Read the notes before choosing anything. If you cannot run Python, inspect the same files by hand: `config/module.ini`, `composer.json`, `composer.lock`, `phpunit.xml*`, `infection.json5`, `package.json`, lockfile, `stryker.config.*`, `Makefile`, `docker-compose.yml`, `.github/workflows/*`.
@@ -100,11 +100,11 @@ Fast, isolated tests (stubbed Omeka and Laminas classes, no database) are the ri
 
 Estimate mutants times the baseline time before the real run, treat it as approximate, and get approval above about 10 minutes or narrow it: one class (`--filter`), changed files (`--git-diff-lines`), or a mutation range for Stryker. Use 2 workers by default, never unlimited. A narrowed run is a partial result: label it so (step 7) and never compare it with a full run.
 
-Budget the machine as well as the time. Both engines default to almost every core when no limit is set (Infection `--threads=auto`, Stryker `cpuCount - 1`, both from `--help`), and workers multiply:
+Budget the machine as well as the time. Both engines default to almost every core when no limit is set (Infection `--threads=auto`; Stryker uses every logical CPU on machines with 4 or fewer, otherwise CPUs − 1), and workers multiply:
 
-- **Count nested processes.** Each worker runs the project's test command, and some runners start their own processes: `node --test` runs every test file in its own process, in parallel by default (verified: four one-second files took 1.1 s, and 4.3 s with `--test-concurrency=1`). Total processes are roughly workers × test files run in parallel per worker.
+- **Count nested processes.** Each worker runs the project's test command, and some runners start their own processes: `node --test` runs every test file in its own process, in parallel by default (add `--test-concurrency=1`). Total processes are roughly workers × test files run in parallel per worker.
 - **Add up every run on the machine.** Parallel agents, a second engine, the project's containers and the user's own work share the same cores and memory. Keep the total of all mutation workers at or below about half the logical CPUs (`nproc` on Linux, `sysctl -n hw.ncpu` on macOS), and run one engine at a time unless that budget allows more.
-- **Watch the symptoms.** Load-induced timeouts are a sign of oversubscription, not of infinite loops (reproduced: 368 of 521 mutants in one file timed out at 4 Stryker workers × 3 parallel test files, and none did at 1 worker). Check memory before a long run (`free -m` on Linux, `memory_pressure` on macOS), keep the project's PHP `memory_limit` rather than lifting it, and lower priority with `nice` for long background runs.
+- **Watch the symptoms.** Load-induced timeouts are a sign of oversubscription, not of infinite loops (details in [references/troubleshooting.md](references/troubleshooting.md)). Check memory before a long run (`free -m` on Linux, `memory_pressure` on macOS), keep the project's PHP `memory_limit` rather than lifting it, and lower priority with `nice` for long background runs.
 
 ### 6. Run
 
@@ -119,7 +119,7 @@ npx --no-install stryker run --dryRunOnly      # npm; pnpm exec stryker / yarn r
 npx --no-install stryker run --incremental
 ```
 
-Run only what is installed in the project. Check first that `vendor/bin/infection` (or `vendor/bin/pest`) or `node_modules/.bin/stryker` exists, using the detector. If it does not, stop and ask: the install is a dependency change. Never use a form that downloads on demand: `npx` without `--no-install`, `bunx`, `pnpm dlx`, `yarn dlx`, a downloaded phar, or `composer global`. (`npm exec --no-install` is not safe: it installed a package when tried.) Keep the project's package manager and lockfile.
+Run only what is installed in the project. Check first that `vendor/bin/infection` (or `vendor/bin/pest`) or `node_modules/.bin/stryker` exists, using the detector. If it does not, stop and ask: the install is a dependency change. Never use a form that downloads on demand: `npx` without `--no-install`, `bunx`, `pnpm dlx`, `yarn dlx`, a downloaded phar, or `composer global`. Keep the project's package manager and lockfile.
 
 ### 7. Verify the harness before trusting a score
 
@@ -131,8 +131,8 @@ Run only what is installed in the project. Check first that `vendor/bin/infectio
 Then normalise the report:
 
 ```bash
-python3 skills/omeka-s-mutation-testing/scripts/summarize_mutation_report.py .infection/log.json --root . --run-started 1760000000
-python3 skills/omeka-s-mutation-testing/scripts/summarize_mutation_report.py reports/mutation/mutation.json --root . --run-started 1760000000 --partial
+python3 scripts/summarize_mutation_report.py .infection/log.json --root . --run-started 1760000000
+python3 scripts/summarize_mutation_report.py reports/mutation/mutation.json --root . --run-started 1760000000 --partial
 ```
 
 (`--run-started` is the `date +%s` value you noted; add `--partial` for a filtered, `--id`, git-diff or line-range run.) It prints counts, the engine's scores and the test-kill score with denominators, harness warnings and survivors by tier. The tier is a keyword heuristic over path, enclosing function and changed lines: check each one yourself. If it says **RESULT NOT DEFINITIVE** (pending or unknown mutants, counters that disagree, no usable denominator, a stale report, a partial run), do not quote the scores as a result: fix or re-run first, or report them as provisional with the reason. `--strict` makes that an exit code of 3.
@@ -180,7 +180,6 @@ Include: engine and version, test framework and version, Omeka S target version,
 | `composer require --dev infection/infection` is refused | Composer blocks the plugin `infection/extension-installer`. Ask before allowing it in `config.allow-plugins`. |
 | Composer cannot resolve Infection | `config.platform.php` in `composer.json` pins an old PHP. Older Infection releases support PHP 8.1; do not change the platform without asking. |
 | Zero mutants, or 0% covered | Wrong coverage directory, no driver in the container, or the filter matches nothing. See [references/troubleshooting.md](references/troubleshooting.md). |
-| MSI looks perfect on a thin suite | Uncovered lines were not mutated. Add `--with-uncovered`. |
 
 ## References
 

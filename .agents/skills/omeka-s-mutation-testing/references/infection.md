@@ -6,7 +6,7 @@ Verified for this skill on 2026-12-10 with Infection 0.35.15, PHPUnit 11.5.58, P
 
 ## Compatibility
 
-- **PHP and Infection versions.** From Packagist (checked 2026-12-10): Infection 0.35.x and 0.33+ require PHP `^8.3`; 0.29.10 to 0.32.x require `^8.2`; 0.29.9 and older down to 0.26.x allow `^8.1`. Omeka S 4.x supports PHP 8.1 and later, so a module that still runs on PHP 8.1 may have to use an older Infection, and the project's own `config.platform.php` decides what Composer can resolve. Let Composer choose; do not force a version.
+- **PHP and Infection versions.** From Packagist (checked 2026-12-10): Infection 0.32.7 and later (0.33+ and 0.35.x included) require PHP `^8.3`; 0.29.10 to 0.32.6 require `^8.2`; 0.29.9 and older down to 0.26.x allow `^8.1`. Omeka S 4.0 and 4.1 run on PHP 7.4+, 4.2 on 8.1+, 4.3 on 8.2+, so a module that still runs on PHP 8.1 may have to use an older Infection, and the project's own `config.platform.php` decides what Composer can resolve. Let Composer choose; do not force a version.
 - **`config.platform.php`.** Several community modules pin a low platform (for example `7.4`) to keep dependencies installable on old servers. That prevents resolving any current Infection. Changing it alters the whole dependency set: ask first, or run mutation testing in a separate environment.
 - **PHPUnit.** Verified only with PHPUnit 11.5. Other versions work if Infection's own support matrix covers them; confirm with the installed `vendor/bin/infection --help` and a one-class run.
 - **Coverage driver.** Infection needs line coverage from PCOV or Xdebug (in coverage mode). It prints which one it found ("You are running Infection with PCOV enabled"). With Xdebug use `XDEBUG_MODE=coverage`.
@@ -136,7 +136,7 @@ Checks that prevent confusing results:
 
 Module test suites come in two kinds (see the `omeka-s-testing` skill):
 
-- **Stubbed unit tests** (small stand-ins for `Omeka\Module\AbstractModule`, `Messenger` and Laminas interfaces, no database). Fast and deterministic: mutate these by default. This is the layout used by the community module template and several ATE modules.
+- **Stubbed unit tests** (small stand-ins for `Omeka\Module\AbstractModule`, `Messenger` and Laminas interfaces, no database). Fast and deterministic: mutate these by default. This is the layout used by the community module template.
 - **Core-integrated tests** (`Omeka\Test\DbTestCase`, `AbstractHttpControllerTestCase`, a MySQL or MariaDB test database). Slow, stateful, and the core bootstrap **drops tables**.
 
 For integration code:
