@@ -5,11 +5,11 @@ license: MIT (complete terms in LICENSE.txt)
 metadata:
     author: omeka-s-contrib
     github-path: skills/omeka-s-docker
-    github-ref: refs/tags/v1.0.1
+    github-ref: refs/tags/v1.0.2
     github-repo: https://github.com/omeka-s-contrib/omeka-s-skills
     github-repo-id: "1491147774"
-    github-tree-sha: afd8ae5e233027155439ac01d8f26ae35ee470c2
-    version: 1.0.1
+    github-tree-sha: 35f843ba3d453a1405bbfcfb9ae2eeabc6864c3e
+    version: 1.0.2
 name: omeka-s-docker
 ---
 # Omeka S in containers
