@@ -36,9 +36,9 @@ Read the matching skill in `.agents/skills/` when its task applies; load its ref
 Claude Code uses symlinks in `.claude/skills/`, with `CLAUDE.md` pointing here.
 Keep local procedures specific to this repository and update them when their paths or contracts change.
 
-`github-actions-hardening` covers workflow changes. Repository policy uses version tags, not commit
-SHAs: `actions/checkout@v7`, `peter-evans/create-pull-request@v8`, and
-`erseco/update-agent-skills@v1`.
+`github-actions-hardening` covers workflow changes. Actions use version tags
+(`actions/checkout@v7`, `peter-evans/create-pull-request@v8`), except `erseco/update-agent-skills`,
+pinned to the commit SHA of a reviewed release.
 Use least-privilege jobs and pass untrusted values through environment variables, never inline scripts.
 
 Install external skills with `gh skills install OWNER/REPO PATH --dir .agents/skills`;
